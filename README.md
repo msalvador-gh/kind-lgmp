@@ -1,4 +1,4 @@
-# Grafana Loki Mimir Prometheus Promtail
+# KinD with LGMP: Loki Grafana Mimir Prometheus Promtail
 This repository allows for the quick deployment of a local disposable lab environment with KinD kubernetes monitored by a Grafana LGMP stack (Loki, Mimir, Prometheus) (plus Promtail).
 
 It comes with bash scripts & deployment files for KinD and docker-compose deployment files for LGMP.
@@ -79,7 +79,7 @@ kind-lgmp/
 NOTE: There is a memory limit set on all services, to prevent OOM Killer issues. The total amount must not exceed the memory allocated in:
 - Docker Desktop > Settings > Resources > Memory Limit
 
-In this implementation it is configured for a total of 8.5GB memory. If it's over you local machine specs, edit the limits inside: `docker-compose.yml`
+In this implementation it is configured for a total of 8.5GB memory. If it's over your local machine specs, edit the limits inside: `docker-compose.yml`
 ```yaml
 services:
   grafana:
@@ -87,7 +87,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1GB # <- IF NEEDED EDIT VALUE OF SERVICES
+          memory: 1GB # <- IF NEEDED EDIT THESE VALUES IN SERVICES
 ```
 ### Deployment
 - Deploy and configure Kind:
@@ -104,7 +104,12 @@ docker-compose up -d
 ### Connect locally
 - Grafana: [http://localhost:3000](http://localhost:3000)
 - Prometheus: [http://localhost:9090](http://localhost:9090)
-- Kind: `kubectl get nodes` etc
+- Kind:
+```bash
+kubectl config use-context kind-lab
+kubectl get nodes
+# etc
+```
 - Enjoy!
 
 ### Power-off and deletion
@@ -113,8 +118,8 @@ Kind and lgmp can be stopped and started again when needed. Data will persist in
 Deployments can be deleted entirely (persistent data included) by using the scripts below.
 ```bash
 # To stop/start lgmp
-docker compose down
-docker compose up -d
+docker compose stop
+docker compose start
 
 # To stop/start kind
 # Kind has no built-in for stop/start
@@ -123,10 +128,10 @@ cd kind
 ./stop-kind.sh
 ./start-kind.sh
 
-# To delete entirely lgmp and kind
-# It will delete also persistent data
+# To delete lgmp entirely including persistent data
 ./destroy-lgmp.sh
 
+# To delete kind entirely including persistent data
 cd kind
 ./destroy-kind.sh
 ```
