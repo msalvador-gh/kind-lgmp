@@ -1,0 +1,25 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    # NodePort mappings - added default http
+    extraPortMappings:
+      - containerPort: 30080 # Ingress HTTP (NodePort)
+        hostPort: 80
+        protocol: TCP
+      - containerPort: 30443 # Ingress HTTPS (NodePort)
+        hostPort: 443
+        protocol: TCP
+    # persistence
+    extraMounts:
+      - hostPath: ./kind-data/control-plane
+        containerPath: /var/local-path-provisioner
+
+  - role: worker
+    extraMounts:
+      - hostPath: ./kind-data/worker1
+        containerPath: /var/local-path-provisioner
+  - role: worker
+    extraMounts:
+      - hostPath: ./kind-data/worker2
+        containerPath: /var/local-path-provisioner

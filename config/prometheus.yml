@@ -1,0 +1,25 @@
+global:
+  scrape_interval: 15s
+
+# push metrics to mimir
+remote_write:
+  - url: http://mimir:9009/api/v1/push
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+  - job_name: 'mimir'
+    static_configs:
+      - targets: ['mimir:9009']
+  - job_name: 'loki'
+    static_configs:
+      - targets: ['loki:3100']
+  - job_name: 'kind-lab'
+    scheme: https
+    tls_config:
+      insecure_skip_verify: true
+    bearer_token_file: /etc/prometheus/token
+    kubernetes_sd_configs:
+      - role: node
+        kubeconfig_file: /etc/prometheus/kubeconfig
